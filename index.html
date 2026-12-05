@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Faculty Availability System | I B.Tech CSE</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --success-border: #86efac;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger-border: #fca5a5;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fcd34d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-stage {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      color: #bfdbfe;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+
+    /* Clock Widget */
+    .live-clock-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 16px;
+      text-align: right;
+    }
+
+    .clock-indicator {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #86efac;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.6; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0.6; transform: scale(0.9); }
+    }
+
+    .clock-time {
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .clock-date {
+      font-size: 12px;
+      color: #bfdbfe;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      overflow-x: auto;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main Content Area */
+    .tab-pane {
+      display: none;
+      padding: 24px 28px;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Search Section */
+    .search-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .search-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 18px 14px 44px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Quick Pills */
+    .pills-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .pills-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .faculty-pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .faculty-pill:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .faculty-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
+    }
+
+    /* Live Hero Card */
+    .hero-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .profile-code {
+      font-size: 12px;
+      font-family: monospace;
+      font-weight: 700;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .profile-dept {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-available {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-in-class {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .info-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-box-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .live-activity-banner {
+      margin-top: 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Timetable Table */
+    .table-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+
+    .table-header-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .table-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .table-subnote {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 10px 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    td {
+      padding: 12px 8px;
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .period-active {
+      background: #eff6ff !important;
+      outline: 2px solid #3b82f6;
+      font-weight: 700;
+    }
+
+    .free-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    /* Class view filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    select {
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Simulation Bar */
+    .time-override-toggle {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .simulator-tray {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .simulator-tray.show {
+      display: flex;
+    }
+
+    .sim-btn {
+      padding: 4px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .sim-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* Team presentation list */
+    .team-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .team-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-item:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Header with Live System Clock -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <div class="brand-title">
+            Faculty Availability System
+            <span class="badge-stage">Phase 1: Real-Time Engine</span>
+          </div>
+          <div class="brand-subtitle">Department of Computer Science &amp; Engineering | I B.Tech</div>
+        </div>
+      </div>
+
+      <!-- Real-Time System Clock (Always live) -->
+      <div class="live-clock-card">
+        <div class="clock-indicator">
+          <span class="pulse-dot"></span>
+          <span id="clockStatusLabel">Live System Clock</span>
+        </div>
+        <div class="clock-time" id="clockTime">--:--:--</div>
+        <div class="clock-date" id="clockDate">Loading current date...</div>
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('search')" id="tab-btn-search">
+        🔍 1. Search Faculty Status
+      </button>
+      <button class="tab-btn" onclick="switchTab('class')" id="tab-btn-class">
+        🏫 2. Class &amp; Section Schedule
+      </button>
+      <button class="tab-btn" onclick="switchTab('weekly')" id="tab-btn-weekly">
+        📅 3. Weekly Timetable
+      </button>
+      <button class="tab-btn" onclick="switchTab('team')" id="tab-btn-team">
+        👥 Project Team Details
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: SEARCH FACULTY STATUS ================= -->
+    <div id="pane-search" class="tab-pane active">
+      
+      <!-- Search Input Box -->
+      <div class="search-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <label class="search-label" for="facultySearchInput" style="margin-bottom: 0;">
+            Enter Faculty Name to Check Live Status:
+          </label>
+          <button class="time-override-toggle" onclick="toggleSimulatorTray()">
+            ⚙️ Check Specific Day / Time
+          </button>
+        </div>
+
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔎</span>
+          <input type="text" id="facultySearchInput" class="search-input" 
+                 placeholder="Type faculty name (e.g. Dr. Faculty 1, Dr. Faculty 2, Physics, CSE...)" 
+                 oninput="onSearchFaculty(this.value)">
+        </div>
+
+        <!-- Optional Simulator Tray for VIVA / Demo -->
+        <div class="simulator-tray" id="simulatorTray">
+          <span style="font-weight: 700;">Demo / Specific Time Test:</span>
+          <select id="simDaySelect" onchange="applySimulatedTime()" style="padding: 4px 8px;">
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday (Weekend)</option>
+          </select>
+          <button class="sim-btn" onclick="quickJump('09:15')">09:15 AM (P1 Class)</button>
+          <button class="sim-btn" onclick="quickJump('10:45')">10:45 AM (Break: Free)</button>
+          <button class="sim-btn" onclick="quickJump('11:30')">11:30 AM (P3 Lab)</button>
+          <button class="sim-btn" onclick="quickJump('13:40')">01:40 PM (P5 Class)</button>
+          <input type="time" id="simTimeInput" onchange="applySimulatedTime()" style="padding: 2px 6px;">
+          <button class="sim-btn" onclick="resetToActualTime()" style="background: #22c55e; color: #fff; border-color: #16a34a;">
+            ↺ Reset to Real-Time
+          </button>
+        </div>
+
+        <!-- Quick Select Chips -->
+        <div class="pills-title">Quick Select Faculty:</div>
+        <div class="pills-container" id="quickPillsContainer">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Live Hero Card -->
+      <div class="hero-card" id="facultyHeroCard">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Timetable for Current Day -->
+      <div class="table-card">
+        <div class="table-header-title">
+          <div class="table-title" id="facultyDayScheduleTitle">Today's Timetable Schedule</div>
+          <div class="table-subnote">Glowing border highlights the period for the current time</div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr id="periodsHeaderRow">
+                <!-- Populated by JS -->
+              </tr>
+            </thead>
+            <tbody id="periodsBodyRow">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= TAB 2: CLASS & SECTION SCHEDULE ================= -->
+    <div id="pane-class" class="tab-pane">
+      
+      <div class="filter-bar">
+        <div class="filter-group">
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">CLASS:</label>
+            <select id="classSelect" onchange="renderClassSectionView()">
+              <option value="I B.Tech CSE" selected>I B.Tech CSE</option>
+              <option value="II B.Tech CSE">II B.Tech CSE</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 11px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;">SECTION:</label>
+            <select id="sectionSelect" onchange="renderClassSectionView()">
+              <option value="A" selected>Section A</option>
+              <option value="B">Section B</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-muted);">
+          Evaluates all assigned teachers for this class according to current time.
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-title">
+          <div class="table-title" id="classSectionHeading">I B.Tech CSE - Section A Faculty Status</div>
+          <div class="table-subnote" id="classSectionSubnote">Live Availability Today</div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align: left; width: 25%;">Faculty Member</th>
+                <th style="text-align: left;">Subject</th>
+                <th>Period &amp; Time</th>
+                <th>Room / Lab</th>
+                <th>Current Live Status</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="classScheduleBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= TAB 3: WEEKLY TIMETABLE ================= -->
+    <div id="pane-weekly" class="tab-pane">
+      <div class="table-card">
+        <div class="table-header-title">
+          <div>
+            <div class="table-title">Full Weekly Timetable (Monday to Saturday)</div>
+            <div class="table-subnote" id="weeklyFacultyNote">Select faculty to view complete week</div>
+          </div>
+          <div>
+            <select id="weeklyFacultySelect" onchange="renderWeeklySchedule(this.value)">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table style="text-align: center;">
+            <thead id="weeklyHeaderRow">
+              <!-- Populated by JS -->
+            </thead>
+            <tbody id="weeklyBodyRows">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 4: PROJECT TEAM DETAILS ================= -->
+    <div id="pane-team" class="tab-pane">
+      <div style="max-width: 600px; margin: 0 auto; text-align: center;">
+        <span style="background: #dbeafe; color: #1e40af; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px;">
+          Project Proposal | I B.Tech CSE
+        </span>
+        <h2 style="font-size: 22px; font-weight: 800; margin-top: 12px;">Faculty Availability System</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+          Timetable-based tracking system to eliminate wasted trips and confusion.
+        </p>
+
+        <div class="team-card">
+          <div class="team-item">
+            <div style="text-align: left;">
+              <div style="font-weight: 800; font-size: 14px;">1. P. Ram Tejo Narasimha</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Team Lead &amp; Backend (Flask server, data files, status rules)</div>
+            </div>
+            <span style="font-family: monospace; font-weight: 700; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 12px;">26001611</span>
+          </div>
+          <div class="team-item">
+            <div style="text-align: left;">
+              <div style="font-weight: 800; font-size: 14px;">2. T. Yaswanth</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Frontend &amp; Design (Search page, class and section page, forms)</div>
+            </div>
+            <span style="font-family: monospace; font-weight: 700; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 12px;">26001626</span>
+          </div>
+          <div class="team-item">
+            <div style="text-align: left;">
+              <div style="font-weight: 800; font-size: 14px;">3. Sk. Jahid</div>
+              <div style="font-size: 12px; color: var(--text-muted);">Alerts &amp; Testing (Testing, reports &amp; presentation demo)</div>
+            </div>
+            <span style="font-family: monospace; font-weight: 700; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-size: 12px;">26001619</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; font-size: 12px; color: var(--text-muted); background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: left;">
+          <strong>Starting Stage Scope:</strong><br>
+          Status is determined strictly by evaluating the current actual date and real-time clock against the master period timetable. CR Telegram notifications and attendance hardware links are slated for subsequent rollout phases.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= DATA =================
+    const FACULTY_LIST = [
+      { id: "fac1", name: "Dr. Ashvini", code: "F101", dept: "Computer Science & Engineering", cabin: "Cabin 302, Academic Block B", email: "faculty1@college.edu", phone: "+91 98765 43210", avatar: "👨‍🏫" },
+      { id: "fac2", name: "Dr. Faculty 2", code: "F102", dept: "Mathematics & Basic Sciences", cabin: "Cabin 104, Ramanujan Block", email: "faculty2@college.edu", phone: "+91 98765 43211", avatar: "👩‍🏫" },
+      { id: "fac3", name: "Dr. Faculty 3", code: "F103", dept: "Computer Science & Engineering", cabin: "Cabin 205, Turing Lab Wing", email: "faculty3@college.edu", phone: "+91 98765 43212", avatar: "👨‍🏫" },
+      { id: "fac4", name: "Dr. Faculty 4", code: "F104", dept: "Physics & Engineering Sciences", cabin: "Cabin 210, CV Raman Block", email: "faculty4@college.edu", phone: "+91 98765 43213", avatar: "👨‍🔬" },
+      { id: "fac5", name: "Dr. Faculty 5", code: "F105", dept: "Professional English & Humanities", cabin: "Cabin 108, Tagore Block", email: "faculty5@college.edu", phone: "+91 98765 43214", avatar: "👩‍🏫" },
+      { id: "fac6", name: "Dr. P. Ram Tejo", code: "F106", dept: "Computer Science & Engineering", cabin: "Cabin 315, Tech Innovation Wing", email: "ramtejo@college.edu", phone: "+91 98765 43215", avatar: "👨‍💻" }
+    ];
+
+    const PERIODS = [
+      { id: 1, name: "Period 1", start: "09:00", end: "09:50", label: "09:00 - 09:50 AM" },
+      { id: 2, name: "Period 2", start: "09:50", end: "10:40", label: "09:50 - 10:40 AM" },
+      { id: "break1", name: "Break", start: "10:40", end: "10:55", label: "10:40 - 10:55 AM", isBreak: true },
+      { id: 3, name: "Period 3", start: "10:55", end: "11:45", label: "10:55 - 11:45 AM" },
+      { id: 4, name: "Period 4", start: "11:45", end: "12:35", label: "11:45 AM - 12:35 PM" },
+      { id: "lunch", name: "Lunch", start: "12:35", end: "13:25", label: "12:35 - 01:25 PM", isBreak: true },
+      { id: 5, name: "Period 5", start: "13:25", end: "14:15", label: "01:25 - 02:15 PM" },
+      { id: 6, name: "Period 6", start: "14:15", end: "15:05", label: "02:15 - 03:05 PM" },
+      { id: 7, name: "Period 7", start: "15:05", end: "15:55", label: "03:05 - 03:55 PM" }
+    ];
+
+    const WEEKLY_SCHEDULE = {
+      "Monday": [
+        { facultyId: "fac1", period: 1, subject: "Data Structures", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac1", period: 3, subject: "Data Structures", classSec: "I B.Tech CSE - B", room: "Room 302" },
+        { facultyId: "fac2", period: 2, subject: "Mathematics-I", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac2", period: 4, subject: "Discrete Math", classSec: "II B.Tech CSE - A", room: "Room 401" },
+        { facultyId: "fac3", period: 3, subject: "Python Theory", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac4", period: 5, subject: "Physics", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac5", period: 6, subject: "English", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac6", period: 7, subject: "Web Technologies", classSec: "I B.Tech CSE - A", room: "Lab 1" }
+      ],
+      "Tuesday": [
+        { facultyId: "fac1", period: 1, subject: "Data Structures", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac2", period: 2, subject: "Mathematics-I", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac3", period: 3, subject: "Python Lab", classSec: "I B.Tech CSE - A", room: "Computing Lab 2" },
+        { facultyId: "fac3", period: 4, subject: "Python Lab", classSec: "I B.Tech CSE - A", room: "Computing Lab 2" },
+        { facultyId: "fac4", period: 5, subject: "Physics", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac5", period: 6, subject: "English", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac6", period: 7, subject: "Software Engineering", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac1", period: 4, subject: "Data Structures", classSec: "I B.Tech CSE - B", room: "Room 302" },
+        { facultyId: "fac2", period: 5, subject: "Mathematics-I", classSec: "I B.Tech CSE - B", room: "Room 302" }
+      ],
+      "Wednesday": [
+        { facultyId: "fac2", period: 1, subject: "Mathematics-I", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac1", period: 2, subject: "Data Structures", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac4", period: 3, subject: "Physics Lab", classSec: "I B.Tech CSE - A", room: "Physics Lab 1" },
+        { facultyId: "fac4", period: 4, subject: "Physics Lab", classSec: "I B.Tech CSE - A", room: "Physics Lab 1" },
+        { facultyId: "fac3", period: 5, subject: "Python Theory", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac6", period: 6, subject: "Cloud Computing", classSec: "I B.Tech CSE - A", room: "Room 301" }
+      ],
+      "Thursday": [
+        { facultyId: "fac1", period: 1, subject: "Data Structures", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac2", period: 2, subject: "Mathematics-I", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac3", period: 3, subject: "Python Lab", classSec: "I B.Tech CSE - A", room: "Computing Lab 2" },
+        { facultyId: "fac3", period: 4, subject: "Python Lab", classSec: "I B.Tech CSE - A", room: "Computing Lab 2" },
+        { facultyId: "fac4", period: 5, subject: "Physics", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac5", period: 6, subject: "English", classSec: "I B.Tech CSE - A", room: "Room 301" }
+      ],
+      "Friday": [
+        { facultyId: "fac1", period: 1, subject: "Data Structures", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac2", period: 2, subject: "Mathematics-I", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac3", period: 3, subject: "Python Theory", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac4", period: 4, subject: "Physics", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac5", period: 5, subject: "English", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac6", period: 6, subject: "Mini Project", classSec: "I B.Tech CSE - A", room: "Project Lab" }
+      ],
+      "Saturday": [
+        { facultyId: "fac1", period: 1, subject: "Tutorial DS", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac2", period: 2, subject: "Tutorial Math", classSec: "I B.Tech CSE - A", room: "Room 301" },
+        { facultyId: "fac6", period: 3, subject: "Coding Club", classSec: "I B.Tech CSE - A", room: "Lab 1" }
+      ],
+      "Sunday": []
+    };
+
+    // State
+    let selectedFacultyId = "fac1";
+    let isSimulationActive = false;
+    let simDay = "Monday";
+    let simTimeStr = "10:00";
+
+    // ================= REAL TIME CLOCK ENGINE =================
+    function getSystemInfo() {
+      const now = new Date();
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const dayName = days[now.getDay()];
+
+      let h = now.getHours();
+      let m = String(now.getMinutes()).padStart(2, '0');
+      let s = String(now.getSeconds()).padStart(2, '0');
+      const timeStr = `${String(h).padStart(2, '0')}:${m}`;
+
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      let h12 = h % 12 || 12;
+      const formattedTime = `${String(h12).padStart(2, '0')}:${m}:${s} ${ampm}`;
+
+      const dateOpts = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+      const formattedDate = now.toLocaleDateString('en-US', dateOpts);
+
+      return {
+        now,
+        dayName,
+        timeStr,
+        formattedTime,
+        formattedDate
+      };
+    }
+
+    function getEvaluationTime() {
+      if (isSimulationActive) {
+        return {
+          day: simDay,
+          timeStr: simTimeStr,
+          isSimulated: true
+        };
+      }
+      const sys = getSystemInfo();
+      return {
+        day: sys.dayName,
+        timeStr: sys.timeStr,
+        isSimulated: false
+      };
+    }
+
+    function timeToMinutes(tStr) {
+      if (!tStr) return 0;
+      const [h, m] = tStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatTime12(tStr) {
+      if (!tStr) return "";
+      let [h, m] = tStr.split(":").map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    // ================= STATUS CALCULATION BY TIMETABLE =================
+    function calculateFacultyLiveStatus(facId) {
+      const evalTime = getEvaluationTime();
+      const curMins = timeToMinutes(evalTime.timeStr);
+      const faculty = FACULTY_LIST.find(f => f.id === facId);
+
+      // 1. Weekend check
+      if (evalTime.day === "Sunday") {
+        return {
+          badgeClass: "badge-neutral",
+          title: "Weekend / College Closed",
+          detail: "Sunday is a college holiday. No scheduled classes today.",
+          location: "Not on campus",
+          nextText: "Classes resume Monday at 09:00 AM",
+          currentSlot: null
+        };
+      }
+
+      const daySlots = WEEKLY_SCHEDULE[evalTime.day] || [];
+      const myDaySlots = daySlots.filter(s => s.facultyId === facId);
+
+      // 2. Before college hours (< 09:00 AM)
+      if (curMins < timeToMinutes("09:00")) {
+        const firstSlot = myDaySlots.sort((a, b) => a.period - b.period)[0];
+        const nextText = firstSlot 
+          ? `First class: Period ${firstSlot.period} (${firstSlot.subject}) at 09:00 AM` 
+          : "No classes scheduled today";
+
+        return {
+          badgeClass: "badge-available",
+          title: "Before College Hours",
+          detail: "Classes commence at 09:00 AM. Faculty is expected in cabin.",
+          location: faculty ? faculty.cabin : "Faculty Cabin",
+          nextText: nextText,
+          currentSlot: null
+        };
+      }
+
+      // 3. After college hours (>= 03:55 PM)
+      if (curMins >= timeToMinutes("15:55")) {
+        return {
+          badgeClass: "badge-available",
+          title: "Classes Completed for Today",
+          detail: `All teaching periods for ${evalTime.day} have completed. Available in cabin.`,
+          location: faculty ? faculty.cabin : "Faculty Cabin",
+          nextText: "Check schedule for next working day",
+          currentSlot: null
+        };
+      }
+
+      // 4. Currently In Class?
+      let activeClass = null;
+      for (const slot of myDaySlots) {
+        const pDef = PERIODS.find(p => p.id === slot.period);
+        if (pDef && curMins >= timeToMinutes(pDef.start) && curMins < timeToMinutes(pDef.end)) {
+          activeClass = { ...slot, def: pDef };
+          break;
+        }
+      }
+
+      if (activeClass) {
+        return {
+          badgeClass: "badge-in-class",
+          title: `In Class until ${formatTime12(activeClass.def.end)}`,
+          detail: `Teaching ${activeClass.subject} (${activeClass.classSec}) in ${activeClass.room}`,
+          location: activeClass.room,
+          nextText: `Free from ${formatTime12(activeClass.def.end)}`,
+          currentSlot: activeClass
+        };
+      }
+
+      // 5. In Break? (Morning break 10:40-10:55, Lunch break 12:35-01:25)
+      const currentBreak = PERIODS.find(p => p.isBreak && curMins >= timeToMinutes(p.start) && curMins < timeToMinutes(p.end));
+      if (currentBreak) {
+        return {
+          badgeClass: "badge-available",
+          title: `Available Now (${currentBreak.name})`,
+          detail: `College is on ${currentBreak.name}. Available in faculty cabin.`,
+          location: faculty ? faculty.cabin : "Faculty Cabin",
+          nextText: `Next class at ${formatTime12(currentBreak.end)}`,
+          currentSlot: null
+        };
+      }
+
+      // 6. Free Period in cabin
+      const upcomingClasses = myDaySlots
+        .map(s => ({ ...s, def: PERIODS.find(p => p.id === s.period) }))
+        .filter(s => s.def && timeToMinutes(s.def.start) > curMins)
+        .sort((a, b) => timeToMinutes(a.def.start) - timeToMinutes(b.def.start));
+
+      if (upcomingClasses.length > 0) {
+        const next = upcomingClasses[0];
+        return {
+          badgeClass: "badge-available",
+          title: "Available Now (Free Period)",
+          detail: `Faculty is currently free. Present in cabin until next class at ${formatTime12(next.def.start)}.`,
+          location: faculty ? faculty.cabin : "Faculty Cabin",
+          nextText: `Next: Period ${next.period} (${next.subject}) at ${formatTime12(next.def.start)} in ${next.room}`,
+          currentSlot: null
+        };
+      }
+
+      return {
+        badgeClass: "badge-available",
+        title: "Available Now",
+        detail: "No further classes scheduled for this faculty today. Present in cabin.",
+        location: faculty ? faculty.cabin : "Faculty Cabin",
+        nextText: "Free for the rest of today",
+        currentSlot: null
+      };
+    }
+
+    // ================= RENDERING =================
+    function tickClock() {
+      const sys = getSystemInfo();
+      const timeElem = document.getElementById("clockTime");
+      const dateElem = document.getElementById("clockDate");
+
+      if (!isSimulationActive) {
+        timeElem.innerText = sys.formattedTime;
+        dateElem.innerText = sys.formattedDate;
+        document.getElementById("clockStatusLabel").innerText = "Live System Clock";
+      } else {
+        timeElem.innerText = `${formatTime12(simTimeStr)}`;
+        dateElem.innerText = `${simDay} (Custom Tested Time)`;
+        document.getElementById("clockStatusLabel").innerText = "Tested Custom Time";
+      }
+    }
+
+    function renderFacultyHero(facId) {
+      selectedFacultyId = facId;
+      const faculty = FACULTY_LIST.find(f => f.id === facId);
+      if (!faculty) return;
+
+      const live = calculateFacultyLiveStatus(facId);
+      const evalTime = getEvaluationTime();
+
+      const hero = document.getElementById("facultyHeroCard");
+      hero.innerHTML = `
+        <div class="hero-top">
+          <div class="profile-group">
+            <div class="profile-avatar">${faculty.avatar}</div>
+            <div>
+              <div class="profile-name">
+                ${faculty.name}
+                <span class="profile-code">${faculty.code}</span>
+              </div>
+              <div class="profile-dept">${faculty.dept}</div>
+            </div>
+          </div>
+
+          <div class="status-badge ${live.badgeClass}">
+            <span class="pulse-dot"></span>
+            <span>${live.title}</span>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-box-label">Cabin Location:</div>
+            <div class="info-box-val">${faculty.cabin}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">Current Whereabouts:</div>
+            <div class="info-box-val">${live.location}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">Next Schedule / Free Time:</div>
+            <div class="info-box-val" style="color: #2563eb;">${live.nextText}</div>
+          </div>
+        </div>
+
+        <div class="live-activity-banner">
+          <span>ℹ️</span>
+          <div><strong>Live Status:</strong> ${live.detail}</div>
+        </div>
+      `;
+
+      document.getElementById("facultyDayScheduleTitle").innerText = `${faculty.name}'s Schedule for ${evalTime.day}`;
+      renderDayPeriodGrid(facId);
+      highlightPill(facId);
+    }
+
+    function renderDayPeriodGrid(facId) {
+      const evalTime = getEvaluationTime();
+      const curMins = timeToMinutes(evalTime.timeStr);
+      const daySlots = WEEKLY_SCHEDULE[evalTime.day] || [];
+      const mySlots = daySlots.filter(s => s.facultyId === facId);
+
+      const headerRow = document.getElementById("periodsHeaderRow");
+      headerRow.innerHTML = PERIODS.map(p => `
+        <th style="${p.isBreak ? 'background: #f1f5f9;' : ''}">
+          <div>${p.name}</div>
+          <div style="font-size: 10px; font-weight: normal; color: var(--text-muted);">${p.label}</div>
+        </th>
+      `).join('');
+
+      const bodyRow = document.getElementById("periodsBodyRow");
+      bodyRow.innerHTML = `
+        <tr>
+          ${PERIODS.map(p => {
+            const isNow = !p.isBreak && curMins >= timeToMinutes(p.start) && curMins < timeToMinutes(p.end) && evalTime.day !== "Sunday";
+            const activeClass = isNow ? 'period-active' : '';
+
+            if (p.isBreak) {
+              const isBreakNow = curMins >= timeToMinutes(p.start) && curMins < timeToMinutes(p.end) && evalTime.day !== "Sunday";
+              return `<td class="${isBreakNow ? 'period-active' : ''}" style="color: var(--text-muted); font-style: italic;">${p.name}</td>`;
+            }
+
+            const slot = mySlots.find(s => s.period == p.id);
+            if (slot) {
+              return `
+                <td class="${activeClass}">
+                  <div style="font-weight: 700; color: #1e40af;">${slot.subject}</div>
+                  <div style="font-size: 11px; color: var(--text);">${slot.classSec}</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">${slot.room}</div>
+                </td>
+              `;
+            } else {
+              return `
+                <td class="${activeClass}">
+                  <span class="free-pill">Free</span>
+                </td>
+              `;
+            }
+          }).join('')}
+        </tr>
+      `;
+    }
+
+    function renderQuickPills() {
+      const container = document.getElementById("quickPillsContainer");
+      container.innerHTML = FACULTY_LIST.map(f => `
+        <button class="faculty-pill ${f.id === selectedFacultyId ? 'active' : ''}" data-id="${f.id}" onclick="renderFacultyHero('${f.id}')">
+          <span>${f.avatar}</span>
+          <span>${f.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function highlightPill(facId) {
+      document.querySelectorAll(".faculty-pill").forEach(el => {
+        el.classList.toggle("active", el.dataset.id === facId);
+      });
+    }
+
+    function onSearchFaculty(q) {
+      q = q.toLowerCase().trim();
+      if (!q) return;
+      const match = FACULTY_LIST.find(f => f.name.toLowerCase().includes(q) || f.code.toLowerCase().includes(q) || f.dept.toLowerCase().includes(q));
+      if (match) {
+        renderFacultyHero(match.id);
+      }
+    }
+
+    function renderClassSectionView() {
+      const classVal = document.getElementById("classSelect").value;
+      const secVal = document.getElementById("sectionSelect").value;
+      const target = `${classVal} - ${secVal}`;
+      const evalTime = getEvaluationTime();
+
+      document.getElementById("classSectionHeading").innerText = `${target} Faculty Status`;
+      document.getElementById("classSectionSubnote").innerText = `${evalTime.day} Timetable at ${formatTime12(evalTime.timeStr)}`;
+
+      const daySlots = WEEKLY_SCHEDULE[evalTime.day] || [];
+      const classSlots = daySlots.filter(s => s.classSec === target).sort((a, b) => a.period - b.period);
+
+      const tbody = document.getElementById("classScheduleBody");
+      if (classSlots.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding: 20px; text-align: center; color: var(--text-muted);">No scheduled periods for ${target} on ${evalTime.day}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = classSlots.map(slot => {
+        const faculty = FACULTY_LIST.find(f => f.id === slot.facultyId);
+        const live = calculateFacultyLiveStatus(slot.facultyId);
+        const pDef = PERIODS.find(p => p.id === slot.period);
+        const isCurrentPeriod = live.currentSlot && live.currentSlot.period == slot.period;
+
+        return `
+          <tr style="${isCurrentPeriod ? 'background: #eff6ff; font-weight: 600;' : ''}">
+            <td style="text-align: left;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 20px;">${faculty ? faculty.avatar : '👨‍🏫'}</span>
+                <div>
+                  <div style="font-weight: 700; color: var(--text);">${faculty ? faculty.name : slot.facultyId}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">${faculty ? faculty.cabin : ''}</div>
+                </div>
+              </div>
+            </td>
+            <td style="text-align: left; font-weight: 700; color: #1e40af;">${slot.subject}</td>
+            <td>
+              <span style="background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 11px;">P${slot.period}</span>
+              <span style="font-size: 11px; color: var(--text-muted); margin-left: 4px;">${pDef ? pDef.label : ''}</span>
+            </td>
+            <td style="color: var(--text-muted);">${slot.room}</td>
+            <td>
+              <span class="status-badge ${live.badgeClass}" style="padding: 4px 10px; font-size: 12px;">
+                <span class="pulse-dot" style="width: 6px; height: 6px;"></span>
+                ${live.title}
+              </span>
+            </td>
+            <td style="text-align: right;">
+              <button onclick="inspectFaculty('${slot.facultyId}')" style="padding: 4px 10px; font-size: 12px; font-weight: 600; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; cursor: pointer;">
+                View Cabin
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inspectFaculty(facId) {
+      renderFacultyHero(facId);
+      switchTab('search');
+    }
+
+    function renderWeeklySchedule(facId) {
+      const faculty = FACULTY_LIST.find(f => f.id === facId);
+      if (!faculty) return;
+
+      document.getElementById("weeklyFacultyNote").innerText = `Showing complete week schedule for ${faculty.name} (${faculty.dept})`;
+
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const headerRow = document.getElementById("weeklyHeaderRow");
+      headerRow.innerHTML = `
+        <th style="text-align: left;">Day</th>
+        ${PERIODS.filter(p => !p.isBreak).map(p => `
+          <th>
+            <div>${p.name}</div>
+            <div style="font-size: 10px; font-weight: normal; color: var(--text-muted);">${p.label}</div>
+          </th>
+        `).join('')}
+      `;
+
+      const tbody = document.getElementById("weeklyBodyRows");
+      tbody.innerHTML = days.map(d => {
+        const slots = WEEKLY_SCHEDULE[d] || [];
+        const facSlots = slots.filter(s => s.facultyId === facId);
+
+        return `
+          <tr>
+            <td style="font-weight: 700; text-align: left; background: #f8fafc;">${d}</td>
+            ${PERIODS.filter(p => !p.isBreak).map(p => {
+              const slot = facSlots.find(s => s.period == p.id);
+              if (slot) {
+                return `
+                  <td>
+                    <div style="font-weight: 700; color: #1e40af;">${slot.subject}</div>
+                    <div style="font-size: 10px;">${slot.classSec}</div>
+                    <div style="font-size: 9px; color: var(--text-muted);">${slot.room}</div>
+                  </td>
+                `;
+              } else {
+                return `<td><span class="free-pill">Free</span></td>`;
+              }
+            }).join('')}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateWeeklyDropdown() {
+      const select = document.getElementById("weeklyFacultySelect");
+      select.innerHTML = FACULTY_LIST.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+      select.value = selectedFacultyId;
+      renderWeeklySchedule(selectedFacultyId);
+    }
+
+    // ================= SIMULATION CONTROLS =================
+    function toggleSimulatorTray() {
+      const tray = document.getElementById("simulatorTray");
+      tray.classList.toggle("show");
+    }
+
+    function quickJump(timeStr) {
+      isSimulationActive = true;
+      simTimeStr = timeStr;
+      simDay = document.getElementById("simDaySelect").value;
+      tickClock();
+      renderFacultyHero(selectedFacultyId);
+      renderClassSectionView();
+    }
+
+    function applySimulatedTime() {
+      isSimulationActive = true;
+      simDay = document.getElementById("simDaySelect").value;
+      const customTime = document.getElementById("simTimeInput").value;
+      if (customTime) {
+        simTimeStr = customTime;
+      }
+      tickClock();
+      renderFacultyHero(selectedFacultyId);
+      renderClassSectionView();
+    }
+
+    function resetToActualTime() {
+      isSimulationActive = false;
+      document.getElementById("simulatorTray").classList.remove("show");
+      tickClock();
+      renderFacultyHero(selectedFacultyId);
+      renderClassSectionView();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+
+      const pane = document.getElementById(`pane-${tabId}`);
+      if (pane) pane.classList.add("active");
+
+      const btn = document.getElementById(`tab-btn-${tabId}`);
+      if (btn) btn.classList.add("active");
+
+      if (tabId === "class") {
+        renderClassSectionView();
+      } else if (tabId === "weekly") {
+        document.getElementById("weeklyFacultySelect").value = selectedFacultyId;
+        renderWeeklySchedule(selectedFacultyId);
+      }
+    }
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", () => {
+      tickClock();
+      renderQuickPills();
+      renderFacultyHero(selectedFacultyId);
+      populateWeeklyDropdown();
+      renderClassSectionView();
+
+      // Tick every second to ensure real-time accuracy
+      setInterval(tickClock, 1000);
+    });
+  </script>
+</body>
+</html>
